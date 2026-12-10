@@ -31,6 +31,8 @@ public class Controlador {
         this.autenticador = autenticador;
         this.gestor = gestor;
 
+        this.principal.mostrarVectores(this.gestor.resumen());
+
         login.getBtnIngresar().addActionListener(e -> ingresar());
         principal.getBtnVideo().addActionListener(e -> abrirVideo());
         principal.getBtnGuardar().addActionListener(e -> guardar());
@@ -84,8 +86,20 @@ public class Controlador {
         try {
             String nombre = principal.getNombre();
             String profesion = principal.getProfesion();
+
             if (nombre.isEmpty() || profesion.isEmpty()) {
                 principal.mostrarMensaje("Por favor, complete el nombre y la profesión.");
+                return;
+            }
+
+            // Bloquea números y caracteres especiales en nombre y profesión
+            String soloLetras = "^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\\s]+$";
+            if (!nombre.matches(soloLetras)) {
+                principal.mostrarMensaje("El nombre solo debe contener letras (sin números ni caracteres especiales).");
+                return;
+            }
+            if (!profesion.matches(soloLetras)) {
+                principal.mostrarMensaje("La profesión solo debe contener letras (sin números ni caracteres especiales).");
                 return;
             }
 
@@ -95,9 +109,10 @@ public class Controlador {
                 return;
             }
 
-            if (!gestor.esMayorDeEdad(nacimiento)) {
-                principal.mostrarResultado("Préstamo DENEGADO: El solicitante es menor de 18 años.", false);
-                principal.mostrarMensaje("No es posible solicitar un préstamo si tiene menos de 18 años.");
+            // Valida el rango de edad permitido: 18 a 60 años
+            if (!gestor.esEdadValida(nacimiento)) {
+                principal.mostrarResultado("Préstamo DENEGADO: Edad fuera del rango permitido (18 a 60 años).", false);
+                principal.mostrarMensaje("Edad no válida para solicitar préstamos. Debe tener entre 18 y 60 años.");
                 return;
             }
 
