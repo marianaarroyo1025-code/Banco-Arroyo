@@ -9,6 +9,7 @@ import java.time.Period;
 public class GestorClientes {
     public static final double UMBRAL = 3000000;
     public static final int EDAD_MINIMA = 18;
+    public static final int EDAD_MAXIMA = 60;
     private static final int CAPACIDAD = 100;
 
     private final String[] nombres = new String[CAPACIDAD];
@@ -17,8 +18,10 @@ public class GestorClientes {
     private final double[] promedios = new double[CAPACIDAD];
     private int total = 0;
 
-    public boolean esMayorDeEdad(LocalDate fechaNacimiento) {
-        return Period.between(fechaNacimiento, LocalDate.now()).getYears() >= EDAD_MINIMA;
+    /** Verifica si la edad está en el rango permitido para solicitar préstamo (18 a 60 años). */
+    public boolean esEdadValida(LocalDate fechaNacimiento) {
+        int edad = Period.between(fechaNacimiento, LocalDate.now()).getYears();
+        return edad >= EDAD_MINIMA && edad <= EDAD_MAXIMA;
     }
 
     public double promedio(double s1, double s2, double s3) {
